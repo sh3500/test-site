@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت - <%= settings.siteTitle %></title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background-color: <%= settings.backgroundColor %>;
+            min-height: 100vh;
+            padding: 2rem;
+            color: <%= settings.textColor %>;
+            font-size: <%= settings.fontSize %>;
+        }
+
+        .admin-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="color"] {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        button, .home-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-align: center;
+            text-decoration: none;
+            min-width: 120px;
+        }
+
+        button:hover, .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .save-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .home-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .color-preview {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            margin-right: 10px;
+            vertical-align: middle;
+            border: 2px solid #ddd;
+        }
+
+        .current-settings {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            border-right: 4px solid #28a745;
+        }
+
+        .current-settings h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .current-settings ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .current-settings li {
+            padding: 0.3rem 0;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .admin-container {
+                padding: 1rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1>⚙️ پنل تنظیمات سایت</h1>
+
+        <div class="success-message" id="successMessage">
+            ✓ تنظیمات با موفقیت ذخیره شد!
+        </div>
+
+        <form id="settingsForm">
+            <div class="form-group">
+                <label for="siteTitle">📝 عنوان سایت</label>
+                <input type="text" id="siteTitle" name="siteTitle" value="<%= settings.siteTitle %>" placeholder="عنوان سایت را وارد کنید">
+            </div>
+
+            <div class="form-group">
+                <label for="welcomeMessage">💬 پیام خوش‌آمدگویی</label>
+                <input type="text" id="welcomeMessage" name="welcomeMessage" value="<%= settings.welcomeMessage %>" placeholder="پیام خوش‌آمدگویی را وارد کنید">
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="color-preview" id="bgPreview" style="background-color: <%= settings.backgroundColor %>"></span>
+                    🎨 رنگ پس‌زمینه
+                </label>
+                <input type="color" id="backgroundColor" name="backgroundColor" value="<%= settings.backgroundColor %>" onchange="updateColorPreview()">
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="color-preview" id="textPreview" style="background-color: <%= settings.textColor %>"></span>
+                    ✏️ رنگ متن
+                </label>
+                <input type="color" id="textColor" name="textColor" value="<%= settings.textColor %>" onchange="updateColorPreview()">
+            </div>
+
+            <div class="form-group">
+                <label for="fontSize">📏 سایز فونت: <span id="fontSizeValue"><%= settings.fontSize %></span></label>
+                <input type="range" id="fontSize" name="fontSize" min="12" max="24" value="<%= parseInt(settings.fontSize) %>" step="1" oninput="document.getElementById('fontSizeValue').textContent = this.value + 'px'">
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showHeader" name="showHeader" <%= settings.showHeader ? 'checked' : '' %>>
+                    <label for="showHeader">📋 نمایش هدر</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showFooter" name="showFooter" <%= settings.showFooter ? 'checked' : '' %>>
+                    <label for="showFooter">📌 نمایش فوتر</label>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="save-btn">💾 ذخیره تنظیمات</button>
+                <button type="button" class="reset-btn" onclick="resetSettings()">🔄 بازنشانی</button>
+                <a href="/" class="home-btn">🏠 بازگشت به سایت</a>
+            </div>
+        </form>
+
+        <div class="current-settings">
+            <h3>📊 تنظیمات فعلی:</h3>
+            <ul>
+                <li>🎨 رنگ پس‌زمینه: <span id="currentBg"><%= settings.backgroundColor %></span></li>
+                <li>✏️ رنگ متن: <span id="currentText"><%= settings.textColor %></span></li>
+                <li>📏 سایز فونت: <span id="currentFontSize"><%= settings.fontSize %></span></li>
+                <li>📋 هدر: <span id="currentHeader"><%= settings.showHeader ? '✅ فعال' : '❌ غیرفعال' %></span></li>
+                <li>📌 فوتر: <span id="currentFooter"><%= settings.showFooter ? '✅ فعال' : '❌ غیرفعال' %></span></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function updateColorPreview() {
+            const bgColor = document.getElementById('backgroundColor').value;
+            const textColor = document.getElementById('textColor').value;
+            
+            document.getElementById('bgPreview').style.backgroundColor = bgColor;
+            document.getElementById('textPreview').style.backgroundColor = textColor;
+            document.body.style.backgroundColor = bgColor;
+            document.body.style.color = textColor;
+            document.getElementById('currentBg').textContent = bgColor;
+            document.getElementById('currentText').textContent = textColor;
+        }
+
+        document.getElementById('fontSize').addEventListener('input', function() {
+            const fontSize = this.value + 'px';
+            document.getElementById('fontSizeValue').textContent = fontSize;
+            document.getElementById('currentFontSize').textContent = fontSize;
+            document.body.style.fontSize = fontSize;
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const settings = {};
+            
+            formData.forEach((value, key) => {
+                if (key === 'showHeader' || key === 'showFooter') {
+                    settings[key] = value === 'on';
+                } else {
+                    settings[key] = value;
+                }
+            });
+
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(settings)
+                });
+
+                if (response.ok) {
+                    showSuccess();
+                    document.getElementById('currentBg').textContent = settings.backgroundColor;
+                    document.getElementById('currentText').textContent = settings.textColor;
+                    document.getElementById('currentFontSize').textContent = settings.fontSize;
+                    document.getElementById('currentHeader').textContent = settings.showHeader ? '✅ فعال' : '❌ غیرفعال';
+                    document.getElementById('currentFooter').textContent = settings.showFooter ? '✅ فعال' : '❌ غیرفعال';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ خطا در ذخیره تنظیمات! لطفاً دوباره تلاش کنید.');
+            }
+        });
+
+        function showSuccess() {
+            const message = document.getElementById('successMessage');
+            message.style.display = 'block';
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+
+        async function resetSettings() {
+            if (confirm('⚠️ آیا از بازنشانی تنظیمات به حالت پیش‌فرض اطمینان دارید؟')) {
+                const defaultSettings = {
+                    siteTitle: 'سایت تستی من',
+                    backgroundColor: '#f0f0f0',
+                    textColor: '#333333',
+                    fontSize: '16px',
+                    welcomeMessage: 'به سایت تستی خوش آمدید!',
+                    showHeader: true,
+                    showFooter: true,
+                    language: 'fa'
+                };
+
+                try {
+                    const response = await fetch('/api/settings', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(defaultSettings)
+                    });
+                    
+                    if (response.ok) {
+                        location.reload();
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('❌ خطا در بازنشانی تنظیمات!');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
